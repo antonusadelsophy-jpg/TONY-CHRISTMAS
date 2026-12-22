@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TONY - Private Messages</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #080604;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 650px;
+  margin: 35px auto;
+}
+
+h1 {
+  text-align: center;
+  color: #e8c77b;
+}
+
+input, button {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: none;
+  font-size: 16px;
+}
+
+input {
+  background: #24201a;
+  color: white;
+}
+
+button {
+  background: #b89550;
+  color: #080604;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.card {
+  background: #1b1712;
+  border: 1px solid #6e5834;
+  padding: 16px;
+  margin: 14px 0;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.card h3 {
+  color: #e8c77b;
+}
+
+.date {
+  color: #aaa;
+  font-size: 12px;
+}
+
+#messages, #logoutButton {
+  display: none;
+}
+
+#status {
+  text-align: center;
+  color: #e8c77b;
+}
+
+.messageText {
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎄 TONY PRIVATE MESSAGES</h1>
+
+<div id="login">
+
+  <h3>تسجيل دخول الإدارة</h3>
+
+  <input
+    type="email"
+    id="email"
+    placeholder="البريد الإلكتروني"
+    autocomplete="username"
+  >
+
+  <input
+    type="password"
+    id="password"
+    placeholder="كلمة المرور"
+    autocomplete="current-password"
+  >
+
+  <button id="loginButton">دخول</button>
+
+</div>
+
+<p id="status"></p>
+
+<div id="messages">
+
+  <h2>📩 صندوق الرسائل</h2>
+
+  <button id="refreshButton">تحديث الرسائل</button>
+
+  <div id="messageList"></div>
+
+</div>
+
+<button id="logoutButton">تسجيل الخروج</button>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  query,
+  orderBy
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBRwpDdYPNfNkp7CPcrw9CKwQHV-jTkbQw",
+  authDomain: "tony-christmas-18540.firebaseapp.com",
+  projectId: "tony-christmas-18540",
+  storageBucket: "tony-christmas-18540.firebasestorage.app",
+  messagingSenderId: "16662676857",
+  appId: "1:16662676857:web:18a11cb91ec4c5291c9ba8",
+  measurementId: "G-FD5G9E16YK"
+};
+
+const ADMIN_UID = "14ghqtYE0jUbK6HoKfknPuNC4pn2";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const login = document.getElementById("login");
+const messages = document.getElementById("messages");
+const logoutButton = document.getElementById("logoutButton");
+const status = document.getElementById("status");
+const messageList = document.getElementById("messageList");
+
+document.getElementById("loginButton")
+.addEventListener("click", async () => {
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    status.textContent = "اكتب البريد وكلمة المرور";
+    return;
+  }
+
+  status.textContent = "جاري تسجيل الدخول...";
+
+  try {
+
+    await signInWithEmailAndPassword(auth, email, password);
+
+  } catch (error) {
+
+    status.textContent = "فشل تسجيل الدخول. راجع البيانات.";
+
+  }
+
+});
+
+onAuthStateChanged(auth, async (user) => {
+
+  if (user && user.uid === ADMIN_UID) {
+
+    login.style.display = "none";
+    messages.style.display = "block";
+    logoutButton.style.display = "block";
+    status.textContent = "أهلاً بك في صندوق الرسائل";
+
+    await loadMessages();
+
+  } else {
+
+    if (user) {
+      await signOut(auth);
+    }
+
+    login.style.display = "block";
+    messages.style.display = "none";
+    logoutButton.style.display = "none";
+
+  }
+
+});
+
+async function loadMessages() {
+
+  status.textContent = "جاري تحميل الرسائل...";
+  messageList.replaceChildren();
+
+  try {
+
+    const q = query(
+      collection(db, "messages"),
+      orderBy("createdAt", "desc")
+    );
+
+    const snapshot = await getDocs(q);
+
+    if (snapshot.empty) {
+
+      status.textContent = "لا توجد رسائل حتى الآن ❤️";
+      return;
+
+    }
+
+    status.textContent = "عدد الرسائل: " + snapshot.size;
+
+    snapshot.forEach((doc) => {
+
+      const data = doc.data();
+
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const title = document.createElement("h3");
+      title.textContent = "👤 " + data.name;
+
+      const text = document.createElement("p");
+      text.className = "messageText";
+      text.textContent = data.message;
+
+      const date = document.createElement("p");
+      date.className = "date";
+
+      date.textContent = data.createdAt
+        ? data.createdAt.toDate().toLocaleString("ar-EG")
+        : "وقت الإرسال غير متاح";
+
+      card.append(title, text, date);
+      messageList.appendChild(card);
+
+    });
+
+  } catch (error) {
+
+    console.error(error);
+    status.textContent = "تعذر تحميل الرسائل. تحقق من الصلاحيات والاتصال.";
+
+  }
+
+}
+
+document.getElementById("refreshButton")
+.addEventListener("click", loadMessages);
+
+logoutButton.addEventListener("click", async () => {
+
+  await signOut(auth);
+
+});
+
+</script>
+
+</body>
+</html>

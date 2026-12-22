@@ -1,0 +1,207 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080604">
+<title>TONY - New Year 2027</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100%;
+  background: #080604;
+  font-family: Georgia, serif;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* MAIN DESIGN */
+.container {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin: auto;
+
+  aspect-ratio: 3 / 2;
+
+  background-image: url("tony-christmas-2027.png");
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* NAME */
+#name {
+  position: absolute;
+  left: 57%;
+  top: 59.2%;
+  width: 36%;
+  height: 6%;
+
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+
+  font-family: Georgia, serif;
+  font-size: clamp(9px, 1.5vw, 18px);
+  padding: 2px 10px;
+  z-index: 5;
+}
+
+/* MESSAGE */
+#message {
+  position: absolute;
+  left: 57%;
+  top: 67%;
+  width: 36%;
+  height: 10%;
+
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  color: white;
+
+  font-family: Georgia, serif;
+  font-size: clamp(9px, 1.5vw, 18px);
+  padding: 5px 10px;
+  z-index: 5;
+}
+
+/* HIDE PLACEHOLDERS */
+#name::placeholder,
+#message::placeholder {
+  color: transparent;
+}
+
+/* SEND BUTTON */
+.send {
+  position: absolute;
+  left: 62%;
+  top: 78%;
+  width: 26%;
+  height: 8%;
+
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 6;
+}
+
+/* SCROLL SETTINGS */
+body {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  #name, #message {
+    font-size: 9px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<form id="messageForm">
+
+<input
+  type="text"
+  id="name"
+  maxlength="40"
+  autocomplete="given-name"
+  required
+>
+
+<textarea
+  id="message"
+  maxlength="1000"
+  required
+></textarea>
+
+<button
+  class="send"
+  type="submit"
+  aria-label="Send Message"
+></button>
+
+</form>
+</div>
+
+<script>
+
+const phone = "201206014362";
+
+document.getElementById("messageForm")
+.addEventListener("submit", function(e) {
+
+  e.preventDefault();
+
+  const name =
+    document.getElementById("name").value.trim();
+
+  const message =
+    document.getElementById("message").value.trim();
+
+  if (!name || !message) {
+    alert("Please enter your name and message!");
+    return;
+  }
+
+  const text =
+`🎄 TONY - New Year 2027 🎄
+
+👤 Name: ${name}
+
+💌 Message:
+${message}
+
+❤️ Sent from TONY Website`;
+
+  const url =
+    "https://wa.me/" + phone +
+    "?text=" + encodeURIComponent(text);
+
+  window.open(url, "_blank");
+
+});
+
+</script>
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyBRwpDdYPNfNkp7CPcrw9CKwQHV-jTkbQw",
+    authDomain: "tony-christmas-18540.firebaseapp.com",
+    projectId: "tony-christmas-18540",
+    storageBucket: "tony-christmas-18540.firebasestorage.app",
+    messagingSenderId: "16662676857",
+    appId: "1:16662676857:web:18a11cb91ec4c5291c9ba8",
+    measurementId: "G-FD5G9E16YK"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+</body>
+</html>
